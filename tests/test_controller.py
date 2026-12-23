@@ -16,6 +16,18 @@ class ControllerTests(unittest.TestCase):
             0.0,
         )
 
+    def test_invalid_time_step_and_ambient_values_are_rejected(self):
+        with self.assertRaises(ValueError):
+            simulate_controlled(4.0, [30.0], target_c=4.0, max_allowed_c=8.0,
+                                max_cooling_c_per_hour=2.0, dt_hours=0.0)
+        with self.assertRaises(ValueError):
+            simulate_controlled(4.0, [float("inf")], target_c=4.0, max_allowed_c=8.0,
+                                max_cooling_c_per_hour=2.0)
+
+    def test_negative_deadband_is_rejected(self):
+        with self.assertRaises(ValueError):
+            thermostat_cooling(5.0, target_c=4.0, max_cooling_c_per_hour=2.0, deadband_c=-0.1)
+
     def test_control_reduces_hot_ambient_excursion(self):
         no_control = simulate_controlled(
             4.0, [35.0] * 40,
