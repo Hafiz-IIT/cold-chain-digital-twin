@@ -103,7 +103,7 @@ def fetch_hourly_temperature(
         "longitude": longitude,
         "timezone": payload.get("timezone", "UTC"),
         "hourly": {"time": times, "temperature_2m_c": [float(v) for v in temperatures]},
-        "units": hourly.get("units", {}),
+        "units": payload.get("hourly_units", {}),
         "model_metadata": {k: v for k, v in payload.items() if k not in {"hourly"}},
         "license": "CC BY 4.0; attribute Open-Meteo and indicate modifications",
     }
