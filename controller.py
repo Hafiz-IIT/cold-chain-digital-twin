@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isfinite
 
 from cold_chain_digital_twin import ColdChainState, step
 
@@ -20,8 +21,12 @@ def thermostat_cooling(
     max_cooling_c_per_hour: float,
     deadband_c: float = 0.5,
 ) -> float:
-    if max_cooling_c_per_hour < 0:
-        raise ValueError("max cooling must be non-negative")
+    for name, value in (("temperature_c", temperature_c), ("target_c", target_c),
+                        ("max_cooling_c_per_hour", max_cooling_c_per_hour), ("deadband_c", deadband_c)):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value):
+            raise ValueError(f"{name} must be finite")
+    if max_cooling_c_per_hour < 0 or deadband_c < 0:
+        raise ValueError("cooling rate and deadband must be non-negative")
     return max_cooling_c_per_hour if temperature_c > target_c + deadband_c else 0.0
 
 
@@ -34,6 +39,15 @@ def simulate_controlled(
     max_cooling_c_per_hour: float,
     dt_hours: float = 0.25,
 ) -> ControlledResult:
+    for name, value in (("initial_c", initial_c), ("target_c", target_c),
+                        ("max_allowed_c", max_allowed_c), ("max_cooling_c_per_hour", max_cooling_c_per_hour),
+                        ("dt_hours", dt_hours)):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value):
+            raise ValueError(f"{name} must be finite")
+    if dt_hours <= 0 or max_cooling_c_per_hour < 0:
+        raise ValueError("dt_hours must be positive and cooling rate non-negative")
+    if any(isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value) for value in ambient_profile):
+        raise ValueError("ambient_profile values must be finite numbers")
     state = ColdChainState(initial_c)
     states = [state]
     cooling_history: list[float] = []
