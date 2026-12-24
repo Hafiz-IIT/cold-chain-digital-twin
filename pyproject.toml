@@ -11,4 +11,4 @@ license={text="MIT"}
 authors=[{name="Syed Hafiz Ali"}]
 
 [tool.setuptools]
-py-modules=["cold_chain_digital_twin"]
+py-modules=["cold_chain_digital_twin", "controller", "weather_driven_simulation"]
