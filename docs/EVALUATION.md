@@ -21,3 +21,8 @@ How can a transparent first-order thermal simulator quantify temperature excursi
 - Excursion time is counted for an interval entirely below threshold.
 - A threshold crossing is charged as a full timestep when only part of the step is above threshold.
 - State time fails to advance consistently.
+
+
+## Thermal parameter sensitivity
+
+`run_thermal_sensitivity.py` evaluates a deterministic 27-condition grid over initial temperature, cooling rate and thermal response rate using a synthetic 48-step ambient profile. The simulation now exposes `thermal_rate` as a validated parameter and enforces the explicit-Euler monotonicity condition `thermal_rate * dt_hours <= 1`. CI executes and archives all condition-level maximum temperatures and threshold-excursion hours. The ambient profile and thermal parameters are illustrative, not measured or calibrated to a real container.
