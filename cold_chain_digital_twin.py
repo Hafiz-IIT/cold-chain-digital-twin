@@ -75,13 +75,16 @@ def simulate(
     cooling_c_per_hour: float,
     max_allowed_c: float,
     dt_hours: float = 0.25,
+    thermal_rate: float = 0.20,
 ) -> SimulationResult:
     if not isinstance(ambient_profile, list):
         raise ValueError("ambient_profile must be a list of temperatures")
-    if not all(_finite_number(value) for value in (dt_hours, cooling_c_per_hour, initial_c, max_allowed_c)):
+    if not all(_finite_number(value) for value in (dt_hours, cooling_c_per_hour, initial_c, max_allowed_c, thermal_rate)):
         raise ValueError("simulation inputs must be finite numbers")
-    if dt_hours <= 0 or cooling_c_per_hour < 0:
-        raise ValueError("dt_hours must be positive and cooling_c_per_hour non-negative")
+    if dt_hours <= 0 or cooling_c_per_hour < 0 or thermal_rate < 0:
+        raise ValueError("dt_hours must be positive; cooling and thermal rate must be non-negative")
+    if thermal_rate * dt_hours > 1.0:
+        raise ValueError("thermal_rate * dt_hours must be <= 1 for a monotone explicit-Euler step")
     state = ColdChainState(initial_c)
     states = [state]
     excursion = 0.0
@@ -91,6 +94,7 @@ def simulate(
             state,
             ambient_c=ambient,
             cooling_c_per_hour=cooling_c_per_hour,
+            thermal_rate=thermal_rate,
             dt_hours=dt_hours,
         )
         states.append(state)
