@@ -1,0 +1,16 @@
+{
+  "experiment": "cold_chain_thermal_sensitivity_27_conditions_v1",
+  "status": "completed",
+  "workflow_run": "https://github.com/Hafiz-IIT/cold-chain-digital-twin/actions/runs/51773378456",
+  "artifact_name": "cold-chain-thermal-sensitivity",
+  "conditions": 27,
+  "threshold_c": 8,
+  "conditions_with_excursion": 21,
+  "mean_excursion_hours": 8.510709440753176,
+  "maximum_excursion_hours": 11.857142857142858,
+  "limitations": [
+    "synthetic ambient profile",
+    "uncalibrated lumped thermal parameters",
+    "no physical shipment validation"
+  ]
+}
